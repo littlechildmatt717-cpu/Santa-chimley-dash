@@ -1,0 +1,25 @@
+APP NAME
+Santa's Chimney Dash
+
+SHORT DESCRIPTION
+Fly the sleigh, dive down chimneys and deliver presents before time runs out!
+
+FULL DESCRIPTION
+It's Christmas Eve and the clock is ticking!
+
+Fly Santa's sleigh over a snowy village, land on the roof, grab a present and jump down the chimney. Leave it under the tree, climb back up and race to the next house.
+
+- You start with 60 seconds
+- Every 5 houses adds another 60 seconds
+- Collect stockings in the sky and in the living rooms
+- Simple controls: one joystick, one big button
+- Every flight is different, and the houses get further apart
+- Works offline, no adverts
+
+How many presents can you deliver before time runs out?
+
+CATEGORY
+Games > Arcade
+
+DATA SAFETY
+No data collected. No data shared. The best score is saved only on the phone.
