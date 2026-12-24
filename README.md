@@ -4,8 +4,8 @@ A 3D Christmas game for Android. Works offline, no adverts, collects no data.
 
 ## Get the app from GitHub
 
-1. Make a new GitHub repository and upload everything in this folder, including the `.github` folder.
-2. Open the **Actions** tab and wait for "Build Android app" to finish.
+1. Make a new GitHub repository and upload `santas-chimney-dash.zip` as it is (or the unpacked files). Then add `.github/workflows/build.yml`.
+2. Open the **Actions** tab and wait for "Build Santas Chimney Dash" to finish.
 3. Download **test-app-apk** and install it on your phone to try it.
 
 ## Get the file for Google Play
