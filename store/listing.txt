@@ -10,7 +10,8 @@ It's Christmas Eve and the clock is ticking!
 Fly Santa's sleigh over a snowy village, land on the roof, grab a present and jump down the chimney. Leave it under the tree, climb back up and race to the next house.
 
 - You start with 60 seconds
-- Every 5 houses adds another 60 seconds
+- Every present you deliver adds 5 seconds
+- Every 10 presents gives you a 60 second bonus
 - Collect stockings in the sky and in the living rooms
 - Simple controls: one joystick, one big button
 - Every flight is different, and the houses get further apart
