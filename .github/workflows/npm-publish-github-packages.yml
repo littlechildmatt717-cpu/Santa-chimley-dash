@@ -1,0 +1,75 @@
+name: Build Santas Chimney Dash
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find the game files (zip or unpacked)
+        run: |
+          OUT="$RUNNER_TEMP/game"
+          mkdir -p "$OUT"
+          CFG=$(find . -name capacitor.config.json -not -path '*/node_modules/*' | head -n 1)
+          if [ -z "$CFG" ]; then
+            ZIP=$(find . -iname '*.zip' | head -n 1)
+            if [ -z "$ZIP" ]; then echo "::error::Upload santas-chimney-dash.zip to this repository first"; exit 1; fi
+            unzip -q "$ZIP" -d "$RUNNER_TEMP/unzipped"
+            CFG=$(find "$RUNNER_TEMP/unzipped" -name capacitor.config.json | head -n 1)
+          fi
+          if [ -z "$CFG" ]; then echo "::error::The game files were not found in the zip"; exit 1; fi
+          cp -r "$(dirname "$CFG")/." "$OUT/"
+          ls "$OUT"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Make the Android project
+        working-directory: ${{ runner.temp }}/game
+        run: |
+          npm install
+          npm run android
+          chmod +x android/gradlew
+
+      - name: Build the test app
+        working-directory: ${{ runner.temp }}/game/android
+        run: ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-app-apk
+          path: ${{ runner.temp }}/game/android/app/build/outputs/apk/debug/*.apk
+
+      - name: Build and sign the Google Play file
+        if: env.KEYSTORE_BASE64 != ''
+        working-directory: ${{ runner.temp }}/game/android
+        run: |
+          ./gradlew bundleRelease
+          echo "$KEYSTORE_BASE64" | base64 -di > "$RUNNER_TEMP/key.jks"
+          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/santas-chimney-dash.aab"
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$RUNNER_TEMP/key.jks" -storepass "$KEYSTORE_PASSWORD" -keypass "${KEY_PASSWORD:-$KEYSTORE_PASSWORD}" "$RUNNER_TEMP/santas-chimney-dash.aab" "$KEY_ALIAS"
+          rm "$RUNNER_TEMP/key.jks"
+
+      - uses: actions/upload-artifact@v4
+        if: env.KEYSTORE_BASE64 != ''
+        with:
+          name: google-play-aab
+          path: ${{ runner.temp }}/santas-chimney-dash.aab
