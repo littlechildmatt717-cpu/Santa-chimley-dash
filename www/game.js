@@ -1,6 +1,6 @@
 /* Santa's Chimney Dash: the game itself. Change the numbers in SET to tune it. */
 "use strict";
-const SET = { startTime: 60, bonusTime: 60, bonusEvery: 5, walk: 7.2, fly: 25, steer: 15 };
+const SET = { startTime: 60, presentTime: 5, bonusTime: 60, bonusEvery: 10, walk: 7.2, fly: 25, steer: 15 };
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
 const store = { get(k, d) { try { return localStorage.getItem("santa." + k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem("santa." + k, v); } catch { } } };
 
@@ -139,7 +139,8 @@ const Game = {
     if (a[0] === "leave") {
       const r = h.room, a2 = Math.atan2(r.tree[0] - s.x, r.tree[1] - s.z); s.ry = a2; this.carry = false; this.done = true; this.dropped = [r.tree[0] - r.s * 1.15, r.tree[1] + 1.2]; this.delivered++;
       this.puff(h.x + this.dropped[0], y + .8, h.z + this.dropped[1], 40, LIGHTS, 5); Snd.fx("done"); UI.bump("give");
-      if (this.delivered % SET.bonusEvery === 0) { this.time += SET.bonusTime; this.lastTick = 99; UI.banner("+" + SET.bonusTime + " seconds!", 1); UI.bump("clock"); setTimeout(() => Snd.fx("bonus"), 250); }
+      const big = this.delivered % SET.bonusEvery === 0; this.time += SET.presentTime + (big ? SET.bonusTime : 0); this.lastTick = 99; UI.bump("clock"); // every present adds a little, every 10th a lot
+      if (big) { UI.banner(this.delivered + " presents! +" + SET.bonusTime + " seconds", 1); setTimeout(() => Snd.fx("bonus"), 250); } else UI.banner("+" + SET.presentTime + " seconds");
     }
     if (a[0] === "up") {
       const r = h.room, f = { ...s }; Snd.fx("up");
@@ -288,12 +289,12 @@ const UI = {
   show() { document.body.dataset.mode = Game.paused ? "pause" : Game.mode; $("bestHome").textContent = Game.best ? "Your best: " + Game.best + (Game.best === 1 ? " present" : " presents") : "How many can you deliver?"; },
   over(nb) { this.show(); this.dropStick(); const n = Game.delivered; $("score").textContent = n; $("scoreWord").textContent = n === 1 ? "present delivered" : "presents delivered"; $("bestOver").textContent = nb ? "New best score!" : "Best: " + Game.best; $("stockOver").textContent = Game.stockings + (Game.stockings === 1 ? " stocking" : " stockings") + " collected"; },
   fade(v) { $("fade").style.opacity = v; },
-  banner(t, big) { const b = $("banner"); b.textContent = t; b.className = ""; void b.offsetWidth; b.className = big ? "go big" : "go"; },
+  banner(t, big) { const b = $("banner"); b.textContent = t; b.className = ""; void b.offsetWidth; b.className = big ? "go huge" : "go"; },
   bump(id) { const e = $(id); e.classList.remove("bump"); void e.offsetWidth; e.classList.add("bump"); },
   set(id, v) { if (this[id] !== v) { this[id] = v; $(id).textContent = v; } },
   frame() {
     if (Game.mode !== "play") return; const T = Math.ceil(Game.time); this.set("nGift", Game.delivered); this.set("nTime", (T / 60 | 0) + ":" + String(T % 60).padStart(2, "0")); this.set("nStock", Game.stockings); $("clock").classList.toggle("low", T <= 10);
-    const left = SET.bonusEvery - Game.delivered % SET.bonusEvery; this.set("bonus", left + (left === 1 ? " more house" : " more houses") + " for +" + SET.bonusTime + " seconds"); this.set("hint", Game.hint());
+    const left = SET.bonusEvery - Game.delivered % SET.bonusEvery; this.set("bonus", left + (left === 1 ? " more present" : " more presents") + " for +" + SET.bonusTime + " seconds"); this.set("hint", Game.hint());
     const a = Game.action(), b = $("act"), k = a ? a[0] : ""; if (this.actK !== k) { this.actK = k; b.classList.toggle("on", !!a); b.tabIndex = a ? 0 : -1; if (a) b.innerHTML = svg(a[0], 1) + "<span>" + a[1] + "</span>"; }
     const W = innerWidth, H = innerHeight, g = Game.goal(); this.pins.forEach((p, i) => {
       let pos = null, txt = "", cls = "pin"; if (Game.phase === "fly") { const h = Game.house(Game.idx + i); pos = [h.x + h.chim[0], Game.roofY + 3.4, h.z + h.chim[1]]; if (i === 0) { const s = Game.spot(h); pos = [s.x, Game.roofY + 1, s.z]; } txt = h.n + 1; if (i) cls += " far"; } else if (i === 0 && !Game.anim) { pos = g; txt = "\u2605"; cls += Game.done || (Game.phase === "roof" && !Game.carry) ? " ok" : ""; }
