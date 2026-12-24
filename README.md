@@ -25,7 +25,7 @@ Before the first upload, check `appId` in `capacitor.config.json`. It can never 
 
 ## Change the game
 
-The top of `www/game.js` has the main numbers: start time, bonus time, houses per bonus, and speeds.
+The top of `www/game.js` has the main numbers: start time, seconds per present, big bonus time, presents per big bonus, and speeds.
 
 - `www/index.html` screens and buttons
 - `www/game.js` rules, controls, camera, sound
